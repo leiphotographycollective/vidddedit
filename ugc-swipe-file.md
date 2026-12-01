@@ -331,3 +331,17 @@ Caution: avoid "dupe" framing that names another brand. It can get flagged on Ti
 **Pacing:** ~55s. Talk to camera, one take feel.
 
 **Strategy caution:** this format attracts *other aspiring affiliates*, who follow for tips, not to buy. Great for getting to the follower threshold fast. But a page full of "become an affiliate" content can end up with an audience that doesn't shop. Use it as a phase (or one series within the page), then lean on product videos.
+
+## Clip 8: "I created this account 2 hours ago" (early-win proof)
+
+**Format:** Quick progress proof + "this is your sign". About 10 seconds.
+
+**Script (paraphrased structure):** time since starting → small real numbers → "if you needed a sign to put yourself out there, this is it" → "just do it".
+
+**Techniques:**
+- **Specific, tiny, believable numbers.** "2 hours", "double digits", "triple digits". Small numbers are *more* relatable than big ones, because the viewer thinks "I could do that".
+- **"If you needed a sign, this is it"** is a familiar TikTok phrase that makes people comment, share and save ("this is my sign").
+- **Ultra short.** A ~10s video gets watched to the end and replayed, which TikTok rewards.
+- **Proof on screen.** This format works best with a screenshot or screen recording of the follower/like count behind you.
+
+**Pairs with Clip 7.** Clip 7 is the "I'm starting" intro, and Clip 8 is the "it's working" follow-up. Together they turn the journey into a series people come back for.
