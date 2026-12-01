@@ -88,16 +88,73 @@ Caution: avoid "dupe" framing that names another brand. It can get flagged on Ti
 
 ---
 
-## Patterns so far (2 clips)
+## Clip 3: Noble suitcase (skit)
 
-| Pattern | Clip 1 | Clip 2 |
-|---|---|---|
-| Hook makes you need the payoff (demo / question) | ✓ | ✓ |
-| Product named in first sentence | ✓ | ✓ |
-| Every feature tied to a benefit or moment | ✓ | ✓ |
-| Mid-video reveal / second hook | ✓ ("did something crazy") | ✓ ("but if you check out the front") |
-| "The best part is…" pivot to offer | ✓ | ✓ |
-| Deal / scarcity at the end | ✓ (bundle) | ✓ (gift season) |
-| Spoken CTA | ✓ | ✗ |
+**Format:** Skit / "someone else notices it". Two people, a real-life scene, and the product gets discovered by the *other* person.
 
-**Early takeaway:** Both scripts save the offer for last and put a *second hook* about two-thirds of the way through to stop people swiping before the deal.
+**Hook (0–3s):** "What's up loser, what's up pipsqueak, welcome home"
+- Pure entertainment. No product in the hook at all. Sibling/friend teasing feels like real life, not an ad, so the viewer's ad radar stays off.
+- Product enters at about 5s: "Wait, did you get a new suitcase?" The curiosity comes from the other character, not the seller.
+
+**Beat structure:**
+1. Arrival scene + banter (relationship established in ~3s)
+2. "Wait, did you get a new…?" The other person notices
+3. Before/after backstory: "my old one was all messed up" / "it was a piece of trash" (the problem, delivered as a joke)
+4. Show-off: "check this out", "even got the weekender bag with it" (bundle mentioned casually, not as a deal)
+5. Other person discovers features one by one, with reactions:
+   - matching set → "no way"
+   - colour → "what is this called?" → "forest green" (colour named, which helps people choose a variant in the cart)
+   - laptop compartment → "right in front"
+   - charging port → "oh my god I need one of these"
+6. **"Who makes this?"** → "Noble". The brand name comes about halfway through, as an *answer to a question*, so it feels natural.
+7. Real-use story: "when I was waiting for my flight to board, I just used the built-in…"
+8. Desire voiced by the sceptic: "how are you so far ahead of the game" / "I gotta get one of these"
+9. Exit: "you ready? let's go". No deal, no CTA. The scene just ends.
+
+**Techniques:**
+- **Third-party proof.** The *other* person sells it. A teasing sibling being impressed ("didn't expect that out of you") is more convincing than you praising your own purchase.
+- **The second character says the viewer's thoughts out loud:** "no way", "I need one", "who makes this?"
+- **The "who makes this?" line** is the cleanest way to say the brand name without it sounding like an ad.
+- **Problem framed as a joke** ("piece of trash") instead of a pain point.
+- **Same features as Clip 1** (laptop compartment, flight-boarding moment, weekender), just delivered as dialogue. *The brand's talking points stay the same and only the wrapper changes.*
+
+**Pacing:** ~35–45s. Fast, overlapping, unscripted-sounding dialogue. Hook + setup ~8s, discovery ~25s, exit ~3s.
+
+**Needs:** a second person with good on-camera chemistry (partner, friend, sibling, flatmate), a believable location, and a handheld/phone feel. Over-polished footage kills this format.
+
+**Reusable template:**
+> A: [Teasing greeting / everyday scene]
+> B: Wait, did you get a new [product]?
+> A: Yeah, my old one was [funny description of the problem].
+> B: [Agrees / roasts the old one]
+> A: Check this out. It even [bonus / bundle].
+> B: No way. What colour is this? → A: [Colour name]
+> B: [Discovers feature 1] → "wait, it has a [feature]?"
+> A: [Feature 2 + real moment you used it]
+> B: Who makes this? → A: [Brand]
+> B: How are you so ahead of the game? I need one of these.
+> A: [Scene exit line]
+
+**Affiliate version:** The script has no deal, so put it on screen: a text overlay at the "who makes this" moment, or a caption/pinned comment ("came with the weekender free, it's in my cart"). Or B asks "how much was it?" → A: "it's on sale right now, it came with the weekender for free".
+
+**Trybe version:** This is already ideal for a brand deliverable. It's evergreen and has no hard sell, so a brand can run it for months. Film 2–3 alternative openers (different greeting, different "wait, is that new?" moment).
+
+---
+
+## Patterns so far (3 clips)
+
+| Pattern | Clip 1 (Noble talk-to-cam) | Clip 2 (Ridge old vs new) | Clip 3 (Noble skit) |
+|---|---|---|---|
+| Hook makes you need the payoff | ✓ demo | ✓ question | ✓ entertainment → "wait, is that new?" |
+| Product named in first sentence | ✓ | ✓ | ✗ (named halfway, as an answer) |
+| Every feature tied to a benefit or moment | ✓ | ✓ | ✓ (via dialogue + reactions) |
+| Mid-video reveal / second hook | ✓ "did something crazy" | ✓ "check out the front" | ✓ "who makes this?" |
+| "The best part is…" pivot to offer | ✓ | ✓ | ✗ |
+| Deal / scarcity at the end | ✓ bundle | ✓ gift season | ✗ (bundle mentioned casually) |
+| Spoken CTA | ✓ | ✗ | ✗ |
+
+**Takeaways so far:**
+1. **Hard sell vs soft sell.** Clips 1–2 are direct-to-camera pitches that end on an offer. Clip 3 is a skit that never sells and lets the product be discovered. Same brand (Noble) runs both, so brands test the same talking points in different wrappers.
+2. **Brand talking points are fixed. The format is the variable.** Clips 1 and 3 share the same features and even the same "waiting for my flight to board" moment.
+3. **There's always a second hook about two-thirds of the way through.** Each format has one.
+4. **Every feature is attached to a moment, benefit or reaction.** Never a bare spec.
