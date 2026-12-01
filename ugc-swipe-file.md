@@ -302,3 +302,32 @@ Caution: avoid "dupe" framing that names another brand. It can get flagged on Ti
 7. **There's always a second hook or twist about two-thirds of the way through.**
 8. **Competitors and "expensive brands" are referenced, never named.**
 9. **Concede one point** (the tie beat) to make a comparison believable.
+
+---
+
+# Account-growth formats (not product videos)
+
+## Clip 7: "You want to become a TikTok Shop affiliate? Me too." (journey intro)
+
+**Format:** Build-in-public intro. Peer, not guru: "here's what I'm doing" rather than "here's what you should do".
+
+**Hook (0–3s):** "You want to become a TikTok Shop affiliate?" → "Me too."
+- A question that calls out the exact viewer it wants, then flips to "me too". Instant relatability. It's someone at the same stage, not an expert selling a course.
+
+**Beat structure:**
+1. Identity question hook → "me too"
+2. Clear goal + stakes: "get to the thousand followers that I need"
+3. Numbered tips: "First…", "Second…" (lists keep people watching to the end)
+4. **Tip demonstrated inside the video:** "I'm doing it right now, climbing Cringe Mountain." The video *is* the proof of the advice.
+5. Niche statement: what the page is for ("cute clothes, hair care, skincare, makeup") + a trust line ("only things I really resonate with")
+6. Follow CTA with a reason: "follow along… I'll post tips… we can all grow together"
+
+**Techniques:**
+- **Call out the viewer by identity** in the first line.
+- **Peer positioning.** "Me too" beats "here's how". It's more relatable at zero followers and can't be challenged as fake expertise.
+- **A follow needs a reason.** "Follow for tips + we grow together" gives one. "Follow me" on its own doesn't.
+- **State the niche out loud.** It tells viewers *and* TikTok what the account is about.
+
+**Pacing:** ~55s. Talk to camera, one take feel.
+
+**Strategy caution:** this format attracts *other aspiring affiliates*, who follow for tips, not to buy. Great for getting to the follower threshold fast. But a page full of "become an affiliate" content can end up with an audience that doesn't shop. Use it as a phase (or one series within the page), then lean on product videos.
