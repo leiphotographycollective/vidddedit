@@ -219,32 +219,86 @@ Caution: avoid "dupe" framing that names another brand. It can get flagged on Ti
 
 ---
 
-## Patterns so far (5 clips)
+## Clip 6: Legend London sweatshirt ("I'm never buying these again")
 
-| Pattern | 1 Noble pitch | 2 Ridge old vs new | 3 Noble skit | 4 Ridge mine vs yours | 5 Chef Reserve mine vs yours |
-|---|---|---|---|---|---|
-| Hook makes you need the payoff | ✓ demo | ✓ question | ✓ banter | ✓ mid-argument | ✓ "let's compare" |
-| Product named in first sentence | ✓ | ✓ | ✗ ~50% | ✗ ~60% | ✗ ~85% |
-| Every feature tied to a benefit / moment / reaction / demo | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Mid-video second hook | ✓ | ✓ | ✓ | ✓ | ✓ (bag reveal / "not reusable") |
-| Objections answered before the viewer raises them | – | ✓ | – | ✓ | ✓ |
-| Live side-by-side demo | – | ✓ (visual flip) | – | partial | ✓ |
-| Price objection → "normally, but right now…" | – | – | – | ✓ | ✓ |
-| Deal / scarcity | ✓ | ✓ | ✗ | ✓ | ✓ |
-| Spoken CTA | ✓ | ✗ | ✗ | ✓ | ✓ (soft) |
-| Second person / sceptic | ✗ | ✗ | ✓ | ✓ | ✓ |
+**Format:** Negative fake-out. A hook that sounds like a complaint, then a list of "not because…" lines that are really the pitch, then a twist that *is* the offer.
+
+**Hook (0–3s):** "I'm never buying these again."
+- Sounds like a bad review, so people stay to find out what went wrong. Negative hooks stop the scroll harder than positive ones.
+
+**Beat structure:**
+1. Negative hook
+2. **"Not because…"** feature 1: "they frame your chest with intentional stitching to pop your shoulders"
+3. **"And not because…"** feature 2: "snug around the arms, room around the midsection, natural V taper"
+4. **"Or even because…"** feature 3: "feels and looks exactly like those expensive brands" (premium comparison, no names)
+5. **"And not even because…"** feature 4: "clean, timeless piece you can wear anywhere" (versatility)
+6. **Twist = the offer:** "It's because I paid full price for mine, and they just put them on their Black Friday sale."
+7. Scarcity: "I definitely wouldn't wait, they're selling out quick"
+8. **Objection killer for the category:** "Need help with sizing? I'm six foot, 170, rocking a medium."
+9. CTA with full product + brand: "Go grab your Co sweatshirt by Legend London today."
+
+**Techniques:**
+- **Saying it by denying it.** Every "not because…" line is a benefit. The viewer hears four selling points while waiting for the "real" reason. (The fancy name is *apophasis*: mentioning something by saying you won't mention it.)
+- **The twist does double duty.** "I paid full price" says it's worth full price, and "now it's on sale" says you're getting a bargain. Regret becomes urgency.
+- **Sell the outcome on the body, not the fabric.** "Pop your shoulders", "V taper", "looks expensive". For clothing, people buy how they'll look, not what it's made of.
+- **Kill the #1 category objection.** Clothing = "will it fit me?", so give your height, weight and size. (Other categories: "will it fit my car?", "does it work with my phone?", "is it safe for my skin type?")
+- **Brand named only in the last line** (~95% through). The latest in the library so far.
+
+**Pacing:** ~20–25s. The shortest so far. Four "not because" lines take about 60%, twist + scarcity ~20%, sizing + CTA ~20%.
+
+**Needs:** solo, talk to camera or voiceover. Visuals should show each benefit as it's said: a shoulders shot, an arm/waist turn, a close-up of the stitching, a styled outfit. Try-on footage carries this format.
+
+**Loop note:** the transcript you sent repeats twice. That's either a paste/replay, or the video is built to loop. If it loops, that's a known trick: the end flows back into "I'm never buying these again", rewatches count as watch time, and TikTok pushes the video further.
+
+**Reusable template:**
+> I'm never buying [product] again.
+> Not because [benefit 1: how it makes you look/feel].
+> And not because [benefit 2].
+> Or even because [it looks/feels like the expensive version].
+> And not even because [versatility / goes with everything].
+> It's because I paid full price for mine, and they just went on sale.
+> I wouldn't wait, they're selling out quick.
+> [Category objection killer: sizing / compatibility / skin type.]
+> Go grab your [product] by [brand] today.
+
+**Affiliate version:** Use as written.
+
+**Trybe version:** The twist relies on a sale, so swap in an evergreen twist:
+- "It's because now I need one in every colour."
+- "It's because now nothing else in my wardrobe compares."
+- "It's because my partner keeps stealing it."
+
+---
+
+## Patterns so far (6 clips)
+
+| Pattern | 1 Noble pitch | 2 Ridge old vs new | 3 Noble skit | 4 Ridge mine vs yours | 5 Chef Reserve mine vs yours | 6 Legend London fake-out |
+|---|---|---|---|---|---|---|
+| Hook makes you need the payoff | ✓ demo | ✓ question | ✓ banter | ✓ mid-argument | ✓ "let's compare" | ✓ negative claim |
+| Product named in first sentence | ✓ | ✓ | ✗ ~50% | ✗ ~60% | ✗ ~85% | ✗ ~95% |
+| Every feature tied to a benefit / moment / reaction / demo | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (body outcome) |
+| Mid-video second hook / twist | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ ("it's because…") |
+| Objections answered before the viewer raises them | – | ✓ | – | ✓ | ✓ | ✓ sizing |
+| Live side-by-side demo | – | ✓ | – | partial | ✓ | – |
+| Price objection / sale as payoff | – | – | – | ✓ | ✓ | ✓ (the twist itself) |
+| Deal / scarcity | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| Spoken CTA | ✓ | ✗ | ✗ | ✓ | ✓ soft | ✓ hard |
+| Second person / sceptic | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ |
 
 **Format library so far:**
 1. **Talk-to-camera feature stack** (Clip 1): demo hook → features as moments → surprise → offer
 2. **Old vs new** (Clip 2): "they both…" pitch in disguise → reveal → offer
 3. **Discovery skit** (Clip 3): banter → other person notices → "who makes this?" → no hard sell
-4. **Mine vs yours debate** (Clips 4 + 5, confirmed in two categories): sceptic's product is beaten point by point (claim-led or demo-led) → tie beat → sceptic recaps → price objection → sale → scarcity → link
+4. **Mine vs yours debate** (Clips 4 + 5, confirmed in two categories): sceptic's product beaten point by point → tie beat → sceptic recaps → price objection → sale → scarcity → link
+5. **Negative fake-out** (Clip 6): "I'm never buying this again" → "not because…" ×4 → twist = sale → objection killer → CTA
 
 **Takeaways so far:**
 1. **Brand talking points are fixed. The format is the variable.** Noble and Ridge each run several formats with the same features.
-2. **The sceptic is the strongest seller.** Three of five clips use a doubter who ends up convinced and recaps the wins.
-3. **The comparison closer is a fixed block.** "That must be expensive" → "normally, but right now [sale]" → "selling out" → link. It's almost word-for-word across two brands, so it's likely a known template that's being reused because it converts.
-4. **The brand name comes later than you'd think.** In the debate and skit formats, the product earns attention first and the brand gets named as a payoff.
-5. **There's always a second hook about two-thirds of the way through.**
-6. **Competitors are shown, never named.**
-7. **Concede one point** (the tie beat) to make the whole comparison believable.
+2. **Disguise the pitch.** Every format so far hides the feature list inside something else: a comparison ("they both…"), an argument, a skit, a denial ("not because…"). Viewers who'd skip an ad will sit through a story or a debate.
+3. **The sceptic is the strongest seller.** Three of six clips use a doubter who ends up convinced.
+4. **The brand name keeps getting later.** It's the payoff, not the opener.
+5. **The sale is often the punchline**, not a footnote. "Normally, but right now…" / "because I paid full price".
+6. **Kill the category's #1 objection** (fit, compatibility, "is it expensive?") before the CTA.
+7. **There's always a second hook or twist about two-thirds of the way through.**
+8. **Competitors and "expensive brands" are referenced, never named.**
+9. **Concede one point** (the tie beat) to make a comparison believable.
