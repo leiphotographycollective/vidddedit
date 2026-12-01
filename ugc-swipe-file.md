@@ -185,29 +185,66 @@ Caution: avoid "dupe" framing that names another brand. It can get flagged on Ti
 
 ---
 
-## Patterns so far (4 clips)
+## Clip 5: Chef Reserve vacuum sealer (mine vs yours, demo-led)
 
-| Pattern | Clip 1 (Noble pitch) | Clip 2 (Ridge old vs new) | Clip 3 (Noble skit) | Clip 4 (Ridge mine vs yours) |
-|---|---|---|---|---|
-| Hook makes you need the payoff | ✓ demo | ✓ question | ✓ banter → "wait, is that new?" | ✓ mid-argument, pick a side |
-| Product named in first sentence | ✓ | ✓ | ✗ (halfway, as an answer) | ✗ (~60%, as a rebuttal) |
-| Every feature tied to a benefit / moment / reaction | ✓ | ✓ | ✓ | ✓ |
-| Mid-video second hook | ✓ "did something crazy" | ✓ "check out the front" | ✓ "who makes this?" | ✓ "I'm still not switching" |
-| Objections answered before the viewer raises them | – | ✓ MagSafe | – | ✓ ecosystem, price |
-| "The best part is…" / price pivot to offer | ✓ | ✓ | ✗ | ✓ ("sometimes, but right now") |
-| Deal / scarcity | ✓ bundle | ✓ gift season | ✗ | ✓ sale + low stock |
-| Spoken CTA | ✓ | ✗ | ✗ | ✓ |
-| Second person / sceptic | ✗ | ✗ | ✓ | ✓ |
+**Format:** Mine vs yours debate, **the same format as Clip 4** in a completely different category (kitchen vs wallet tracker). That confirms it as a repeatable winner, not a one-off.
+
+**Hook (0–3s):** "I have a vacuum sealer, and I have a vacuum sealer. Let's compare."
+- Two identical-looking claims back to back, then "let's compare" spells out the game. It's simpler than Clip 4's mid-argument start, and the viewer knows the rules instantly.
+
+**Beat structure:**
+1. Hook + both products on screen
+2. **Side-by-side live demo.** The sceptic's product goes first and *shows* its weaknesses: "takes a while", "kind of have to guess when it's done", "doesn't even look strong"
+3. Same task with the hero product: "much stronger pump", "stops automatically so you know when it's done" (each weakness answered with the same action, on camera)
+4. Sceptic's defence: "mine comes with 10 bags" → topped: "yours aren't even reusable, mine came with 20 reusable bags, you can even get 30"
+5. **Tie beat:** "mine recharges with USB-C" → "yeah, mine charges with USB-C too" (an honest draw that makes the whole comparison feel fair)
+6. **Sceptic recaps the wins:** "OK, your vacuum's stronger, it sucks the air out faster, it comes with 20 reusable bags…"
+7. **Price objection:** "…that must be a lot" → "normally they are, but **Chef Reserve** is running a huge Black Friday sale"
+8. Scarcity: "selling out really quick"
+9. CTA (softened): "I'll *try* to leave a link below this video"
+
+**What's different from Clip 4:**
+- **Demo-led, not claim-led.** The weaknesses are *shown* (slow, guessing), not just said. This works best for products with a visible before/after.
+- **The brand name comes very late** (about 85% through, inside the offer line). The product sells itself through the demo first.
+- **The tie beat.** Conceding a point the competitor matches adds credibility. Worth stealing for any comparison.
+- **Seasonal hook on the sale** (Black Friday). Swap for whatever's current: Christmas, New Year, Prime Day, payday.
+
+**Pacing:** ~40–45s. Demo ~35%, volleys ~30%, recap ~10%, close ~25%.
+
+**The closer is basically identical to Clip 4.** Treat it as a fixed block you can drop onto any comparison:
+> A: OK, so yours [win 1], [win 2] and [win 3]… that must be way more expensive.
+> B: Normally, yeah, but [Brand] is running a [seasonal] sale right now, so it's way cheaper than usual. They've been selling out fast though, so if you want one, I'll leave a link [on / below] this video.
+
+**Trybe version:** Cut the sale and stock lines. End on the sceptic's recap + "OK, I'm switching", or on the stronger-pump demo shot.
+
+---
+
+## Patterns so far (5 clips)
+
+| Pattern | 1 Noble pitch | 2 Ridge old vs new | 3 Noble skit | 4 Ridge mine vs yours | 5 Chef Reserve mine vs yours |
+|---|---|---|---|---|---|
+| Hook makes you need the payoff | ✓ demo | ✓ question | ✓ banter | ✓ mid-argument | ✓ "let's compare" |
+| Product named in first sentence | ✓ | ✓ | ✗ ~50% | ✗ ~60% | ✗ ~85% |
+| Every feature tied to a benefit / moment / reaction / demo | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Mid-video second hook | ✓ | ✓ | ✓ | ✓ | ✓ (bag reveal / "not reusable") |
+| Objections answered before the viewer raises them | – | ✓ | – | ✓ | ✓ |
+| Live side-by-side demo | – | ✓ (visual flip) | – | partial | ✓ |
+| Price objection → "normally, but right now…" | – | – | – | ✓ | ✓ |
+| Deal / scarcity | ✓ | ✓ | ✗ | ✓ | ✓ |
+| Spoken CTA | ✓ | ✗ | ✗ | ✓ | ✓ (soft) |
+| Second person / sceptic | ✗ | ✗ | ✓ | ✓ | ✓ |
 
 **Format library so far:**
 1. **Talk-to-camera feature stack** (Clip 1): demo hook → features as moments → surprise → offer
 2. **Old vs new** (Clip 2): "they both…" pitch in disguise → reveal → offer
 3. **Discovery skit** (Clip 3): banter → other person notices → "who makes this?" → no hard sell
-4. **Mine vs yours debate** (Clip 4): sceptic's objections topped one by one → sceptic recaps → offer
+4. **Mine vs yours debate** (Clips 4 + 5, confirmed in two categories): sceptic's product is beaten point by point (claim-led or demo-led) → tie beat → sceptic recaps → price objection → sale → scarcity → link
 
 **Takeaways so far:**
-1. **Brand talking points are fixed. The format is the variable.** Both Noble and Ridge run several formats with the same features.
-2. **The sceptic is the strongest seller.** In Clips 3 and 4 the person who *doubts* the product ends up selling it. Viewers trust someone being convinced more than someone pitching.
-3. **There's always a second hook about two-thirds of the way through.**
-4. **Every feature is attached to a moment, benefit, reaction or rebuttal.** Never a bare spec.
-5. **Competitors are shown, never named.**
+1. **Brand talking points are fixed. The format is the variable.** Noble and Ridge each run several formats with the same features.
+2. **The sceptic is the strongest seller.** Three of five clips use a doubter who ends up convinced and recaps the wins.
+3. **The comparison closer is a fixed block.** "That must be expensive" → "normally, but right now [sale]" → "selling out" → link. It's almost word-for-word across two brands, so it's likely a known template that's being reused because it converts.
+4. **The brand name comes later than you'd think.** In the debate and skit formats, the product earns attention first and the brand gets named as a payoff.
+5. **There's always a second hook about two-thirds of the way through.**
+6. **Competitors are shown, never named.**
+7. **Concede one point** (the tie beat) to make the whole comparison believable.
