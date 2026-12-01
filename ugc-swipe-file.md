@@ -141,20 +141,73 @@ Caution: avoid "dupe" framing that names another brand. It can get flagged on Ti
 
 ---
 
-## Patterns so far (3 clips)
+## Clip 4: Ridge tracker card vs the "button" tracker (mine vs yours)
 
-| Pattern | Clip 1 (Noble talk-to-cam) | Clip 2 (Ridge old vs new) | Clip 3 (Noble skit) |
-|---|---|---|---|
-| Hook makes you need the payoff | ✓ demo | ✓ question | ✓ entertainment → "wait, is that new?" |
-| Product named in first sentence | ✓ | ✓ | ✗ (named halfway, as an answer) |
-| Every feature tied to a benefit or moment | ✓ | ✓ | ✓ (via dialogue + reactions) |
-| Mid-video reveal / second hook | ✓ "did something crazy" | ✓ "check out the front" | ✓ "who makes this?" |
-| "The best part is…" pivot to offer | ✓ | ✓ | ✗ |
-| Deal / scarcity at the end | ✓ bundle | ✓ gift season | ✗ (bundle mentioned casually) |
-| Spoken CTA | ✓ | ✗ | ✗ |
+**Format:** Mine vs yours debate. Two people each defend their product. Every point the competitor makes gets topped.
+
+**Hook (0–3s):** "My wallet tracker can play a sound when you lose it."
+- Cold open in the middle of an argument. The viewer instantly picks a side. Most people own the market-leader tracker, so they're watching to defend *their* choice.
+- The competitor is **never named**. It's only shown and hinted at ("one of these batteries", "Apple Find My"). That keeps it clear of trademark and platform trouble.
+
+**Beat structure (a ladder of objections):**
+1. Claim: "mine plays a sound" → topped: "mine's actually loud enough to hear" (a dig at a known weakness)
+2. Concession + defence: "mine might stick out of my wallet, but at least I can replace the battery" → topped twice: "not only is mine shaped like a credit card so it slides right in, but it's rechargeable with a wireless charger"
+3. **Switching objection:** "I'm still not switching, I love how mine integrates with Find My" → "This is by Ridge. It integrates the exact same way, and it even works with Android." (Brand name lands here, about 60% through, as part of the winning rebuttal.)
+4. **Sceptic recaps the wins:** "OK, yours is actually loud enough, works with Find My, and it's rechargeable…" (the converted person summarises the pitch for you)
+5. **Price objection:** "…that has to be way more expensive" → "sometimes, but right now Ridge is running a sale"
+6. Scarcity: "not that many left in stock"
+7. CTA: "if you *or anyone else* wants one, I'll drop a link on this video" (a gift / tag-a-friend nudge)
+
+**Techniques:**
+- **Target the market leader's owners.** The biggest audience is people who already own the competitor, and this speaks directly to them.
+- **Acknowledge, then top.** The sceptic's product gets credit before it's beaten, which makes the comparison feel fair.
+- **Objection ladder in the order the viewer thinks it:** features → "but I'm locked into my ecosystem" → "but price" → stock. Each doubt gets answered just as it forms.
+- **Recap by the converted.** The sceptic listing the wins is the summary *and* the social proof.
+- **"Not only… but"** stacks two benefits into one line (same move as Ridge Clip 2: "and not only that").
+
+**Pacing:** ~40–45s. Debate volleys ~60%, recap ~10%, price + scarcity + CTA ~25%.
+
+**Needs:** two people (or one person playing both, with a wardrobe/angle change), both products in hand, and a quick physical demo of each claim (play the sound, slide the card into a wallet, put it on the charger).
+
+**Reusable template:**
+> A: My [competitor-type product] can [basic feature].
+> B: OK, mine also [same feature], and it's actually [better at it].
+> A: Mine might [weakness], but at least [its one advantage].
+> B: Not only is mine [fixes weakness], but it's also [beats the advantage].
+> A: Well, I'm still not switching. I love how mine [ecosystem/habit lock-in].
+> B: This is by [Brand]. It [does the same thing], and it even [extra].
+> A: OK, so yours [win 1], [win 2] and [win 3]… that has to be way more expensive.
+> B: Sometimes, but right now [Brand]'s running a sale. Only problem is there aren't many left, so if you or anyone else wants one, I'll drop a link on this video.
+
+**Affiliate version:** Use as written. Remember to say "tap the orange cart" or "link on this video" depending on placement.
+
+**Trybe version:** Cut the sale and stock lines. End on the recap ("loud, works with Find My, rechargeable… OK, I'm switching"), so the sceptic's conversion is the payoff. Alt hooks: "Your [competitor product] could never." / "Tell me why you still use [the old kind of product]."
+
+---
+
+## Patterns so far (4 clips)
+
+| Pattern | Clip 1 (Noble pitch) | Clip 2 (Ridge old vs new) | Clip 3 (Noble skit) | Clip 4 (Ridge mine vs yours) |
+|---|---|---|---|---|
+| Hook makes you need the payoff | ✓ demo | ✓ question | ✓ banter → "wait, is that new?" | ✓ mid-argument, pick a side |
+| Product named in first sentence | ✓ | ✓ | ✗ (halfway, as an answer) | ✗ (~60%, as a rebuttal) |
+| Every feature tied to a benefit / moment / reaction | ✓ | ✓ | ✓ | ✓ |
+| Mid-video second hook | ✓ "did something crazy" | ✓ "check out the front" | ✓ "who makes this?" | ✓ "I'm still not switching" |
+| Objections answered before the viewer raises them | – | ✓ MagSafe | – | ✓ ecosystem, price |
+| "The best part is…" / price pivot to offer | ✓ | ✓ | ✗ | ✓ ("sometimes, but right now") |
+| Deal / scarcity | ✓ bundle | ✓ gift season | ✗ | ✓ sale + low stock |
+| Spoken CTA | ✓ | ✗ | ✗ | ✓ |
+| Second person / sceptic | ✗ | ✗ | ✓ | ✓ |
+
+**Format library so far:**
+1. **Talk-to-camera feature stack** (Clip 1): demo hook → features as moments → surprise → offer
+2. **Old vs new** (Clip 2): "they both…" pitch in disguise → reveal → offer
+3. **Discovery skit** (Clip 3): banter → other person notices → "who makes this?" → no hard sell
+4. **Mine vs yours debate** (Clip 4): sceptic's objections topped one by one → sceptic recaps → offer
 
 **Takeaways so far:**
-1. **Hard sell vs soft sell.** Clips 1–2 are direct-to-camera pitches that end on an offer. Clip 3 is a skit that never sells and lets the product be discovered. Same brand (Noble) runs both, so brands test the same talking points in different wrappers.
-2. **Brand talking points are fixed. The format is the variable.** Clips 1 and 3 share the same features and even the same "waiting for my flight to board" moment.
-3. **There's always a second hook about two-thirds of the way through.** Each format has one.
-4. **Every feature is attached to a moment, benefit or reaction.** Never a bare spec.
+1. **Brand talking points are fixed. The format is the variable.** Both Noble and Ridge run several formats with the same features.
+2. **The sceptic is the strongest seller.** In Clips 3 and 4 the person who *doubts* the product ends up selling it. Viewers trust someone being convinced more than someone pitching.
+3. **There's always a second hook about two-thirds of the way through.**
+4. **Every feature is attached to a moment, benefit, reaction or rebuttal.** Never a bare spec.
+5. **Competitors are shown, never named.**
