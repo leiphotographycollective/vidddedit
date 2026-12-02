@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "Swipe Cleaner",
+    "slug": "swipe-cleaner",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.raymond.swipecleaner"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-video",
+      "expo-image",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Swipe Cleaner needs access to your photos and videos so you can review and delete them. Nothing leaves your phone.",
+          "savePhotosPermission": false
+        }
+      ]
+    ],
+    "backgroundColor": "#000000"
+  }
+}
