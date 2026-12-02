@@ -1,15 +1,40 @@
 // The main screen: asks for photo access, shows the swipe stack, and keeps score.
 import { usePermissions } from 'expo-media-library';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import type { Directory } from 'expo-file-system';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { deleteItems, formatBytes, loadPage, oldestItemDate, type MediaItem } from './src/media';
+import { AlbumSheet } from './src/AlbumSheet';
+import {
+  addToAlbum,
+  createAlbumWith,
+  deleteItems,
+  formatBytes,
+  formatCount,
+  loadAllItems,
+  oldestDate,
+  pickFilesFolder,
+  removeFromAlbum,
+  saveToFolder,
+  shareItem,
+  type MediaItem,
+  type Source,
+} from './src/media';
 import { MonthPicker } from './src/MonthPicker';
 import { ReviewScreen } from './src/ReviewScreen';
-import { loadProgress, saveDeletedCount, saveKept, saveMarked } from './src/storage';
+import { SourcePicker } from './src/SourcePicker';
+import {
+  loadChoices,
+  loadProgress,
+  saveDeletedCount,
+  saveKept,
+  saveLastAlbum,
+  saveMarked,
+  saveSource,
+} from './src/storage';
 import { PreviewCard, SwipeCard, type SwipeCardHandle, type SwipeDirection } from './src/SwipeCard';
 
 export default function App() {
@@ -49,8 +74,9 @@ function PermissionGate() {
   return <Cleaner limitedAccess={permission.accessPrivileges === 'limited'} />;
 }
 
-type HistoryEntry = { item: MediaItem; action: SwipeDirection };
-const PAGE_SIZE = 100;
+
+type AlbumRef = { id: string; title: string };
+type HistoryEntry = { item: MediaItem; action: SwipeDirection | 'album'; albumId?: string };
 
 // Step 2: the actual app.
 function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
@@ -61,45 +87,45 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
   const [keptIds, setKeptIds] = useState<Set<string>>(new Set());
   const [marked, setMarked] = useState<MediaItem[]>([]);
   const [deletedCount, setDeletedCount] = useState(0);
+  const [source, setSource] = useState<Source>({ kind: 'all' });
+  const [sourceLabel, setSourceLabel] = useState('All photos');
+  const [lastAlbum, setLastAlbum] = useState<AlbumRef | null>(null);
 
-  // ----- The pile of photos still to swipe -----
-  const [queue, setQueue] = useState<MediaItem[]>([]);
-  const [history, setHistory] = useState<HistoryEntry[]>([]);
-  const [exhausted, setExhausted] = useState(false);
-  const [feedVersion, setFeedVersion] = useState(0); // bumping this restarts the pile from the top
+  // ----- Everything in the chosen albums, and where we are in it -----
+  const [allItems, setAllItems] = useState<MediaItem[] | null>(null); // null = still loading
+  const [reloadKey, setReloadKey] = useState(0);
   const [before, setBefore] = useState<number | null>(null);
   const [startLabel, setStartLabel] = useState('Newest');
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
 
-  // ----- Screens and messages -----
+  // ----- Screens, pop-ups and messages -----
   const [screen, setScreen] = useState<'swipe' | 'review'>('swipe');
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const [oldest, setOldest] = useState<number | null>(null);
+  const [monthPickerOpen, setMonthPickerOpen] = useState(false);
+  const [sourcePickerOpen, setSourcePickerOpen] = useState(false);
+  const [albumSheetOpen, setAlbumSheetOpen] = useState(false);
+  const [filesFolder, setFilesFolder] = useState<Directory | null>(null);
+  const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
-  // "Refs" are values that persist between redraws without causing one. Used for bookkeeping.
-  const offsetRef = useRef(0);
-  const loadingRef = useRef(false);
-  const sessionRef = useRef(0);
-  const beforeRef = useRef<number | null>(null);
-  const [loadTick, setLoadTick] = useState(0);
-  const keptRef = useRef(keptIds);
-  const markedRef = useRef(marked);
-  keptRef.current = keptIds;
-  markedRef.current = marked;
   const cardRef = useRef<SwipeCardHandle>(null);
+  // Set just before the card flies away after being added to an album, so Undo knows which album.
+  const pendingAlbumRef = useRef<{ itemId: string; albumId: string } | null>(null);
 
-  // Load saved progress once when the app opens.
+  // Load saved progress and choices once when the app opens.
   useEffect(() => {
-    loadProgress().then((saved) => {
+    Promise.all([loadProgress(), loadChoices()]).then(([saved, choices]) => {
       setKeptIds(saved.keptIds);
       setMarked(saved.marked);
       setDeletedCount(saved.deletedCount);
+      setSource(choices.source);
+      setSourceLabel(choices.sourceLabel);
+      setLastAlbum(choices.lastAlbum);
       setReady(true);
     });
   }, []);
 
-  // Save progress whenever it changes (with a short delay so we don't save on every single swipe).
+  // Save progress whenever it changes (kept list after a short pause, so we don't save on every swipe).
   useEffect(() => {
     if (!ready) return;
     const t = setTimeout(() => saveKept(keptIds), 800);
@@ -112,6 +138,23 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
     if (ready) saveDeletedCount(deletedCount);
   }, [deletedCount, ready]);
 
+  // Load the list of photos for the chosen albums (again whenever the choice changes).
+  useEffect(() => {
+    if (!ready) return;
+    let cancelled = false;
+    setAllItems(null);
+    loadAllItems(source)
+      .then((items) => !cancelled && setAllItems(items))
+      .catch((e) => {
+        if (cancelled) return;
+        setAllItems([]);
+        setMessage(`Couldn't load photos: ${String(e)}`);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, source, reloadKey]);
+
   // Hide messages after a few seconds.
   useEffect(() => {
     if (!message) return;
@@ -119,59 +162,37 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
     return () => clearTimeout(t);
   }, [message]);
 
-  // Start the pile again from the top (after deleting, or picking a new month).
-  const restartFeed = useCallback(() => {
-    sessionRef.current += 1; // any load still running for the old pile gets thrown away
-    offsetRef.current = 0;
-    setQueue([]);
-    setExhausted(false);
-    setFeedVersion((v) => v + 1);
-  }, []);
+  // ----- Counting -----
+  // "Remaining" = in the chosen albums (and month), not yet kept or marked. Newest first.
+  const markedIds = useMemo(() => new Set(marked.map((m) => m.id)), [marked]);
+  const remaining = useMemo(
+    () =>
+      (allItems ?? []).filter(
+        (i) =>
+          !keptIds.has(i.id) &&
+          !markedIds.has(i.id) &&
+          (before === null || (i.createdAt ?? 0) < before),
+      ),
+    [allItems, keptIds, markedIds, before],
+  );
+  const total = allItems?.length ?? 0;
+  const scopeTotal = useMemo(
+    () => (before === null ? total : (allItems ?? []).filter((i) => (i.createdAt ?? 0) < before).length),
+    [allItems, before, total],
+  );
+  const oldest = useMemo(() => (allItems ? oldestDate(allItems) : null), [allItems]);
+  const current = remaining[0];
+  const next = remaining[1];
 
-  // Keep at least a handful of photos ready. Skips anything already kept or marked.
-  useEffect(() => {
-    if (!ready || exhausted || loadingRef.current || queue.length >= 5) return;
-    loadingRef.current = true;
-    const session = sessionRef.current;
-    const isStale = () => session !== sessionRef.current;
-    (async () => {
-      const found: MediaItem[] = [];
-      let reachedEnd = false;
-      try {
-        while (found.length < 15) {
-          const page = await loadPage(beforeRef.current, offsetRef.current, PAGE_SIZE);
-          if (isStale()) break;
-          offsetRef.current += page.length;
-          const markedIds = new Set(markedRef.current.map((m) => m.id));
-          for (const item of page) {
-            if (!keptRef.current.has(item.id) && !markedIds.has(item.id)) found.push(item);
-          }
-          if (page.length < PAGE_SIZE) {
-            reachedEnd = true;
-            break;
-          }
-        }
-      } catch (e) {
-        setMessage(`Couldn't load photos: ${String(e)}`);
-        reachedEnd = true;
-      }
-      loadingRef.current = false;
-      if (isStale()) {
-        setLoadTick((t) => t + 1); // the pile was restarted meanwhile: load again for the new one
-        return;
-      }
-      setQueue((q) => {
-        const ids = new Set(q.map((i) => i.id));
-        return [...q, ...found.filter((f) => !ids.has(f.id))];
-      });
-      if (reachedEnd) setExhausted(true);
-    })();
-  }, [ready, exhausted, queue.length, feedVersion, loadTick]);
-
-  // ----- Actions -----
+  // ----- Swiping -----
   const handleSwiped = (item: MediaItem, action: SwipeDirection) => {
-    setQueue((q) => q.filter((i) => i.id !== item.id));
-    setHistory((h) => [...h.slice(-199), { item, action }]);
+    const pending = pendingAlbumRef.current;
+    pendingAlbumRef.current = null;
+    const viaAlbum = pending?.itemId === item.id ? pending.albumId : undefined;
+    setHistory((h) => [
+      ...h.slice(-199),
+      viaAlbum ? { item, action: 'album', albumId: viaAlbum } : { item, action },
+    ]);
     if (action === 'keep') {
       setKeptIds((prev) => new Set(prev).add(item.id));
     } else {
@@ -179,27 +200,89 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
     }
   };
 
+  // Undo: put the last photo back on top. If it was added to an album, take it out again.
   const undo = () => {
     const last = history[history.length - 1];
     if (!last) return;
     setHistory((h) => h.slice(0, -1));
     setKeptIds((prev) => {
-      const next = new Set(prev);
-      next.delete(last.item.id);
-      return next;
+      const n = new Set(prev);
+      n.delete(last.item.id);
+      return n;
     });
     setMarked((m) => m.filter((x) => x.id !== last.item.id));
-    setQueue((q) => [last.item, ...q.filter((x) => x.id !== last.item.id)]);
+    if (last.action === 'album' && last.albumId) {
+      removeFromAlbum(last.albumId, last.item.id).catch(() =>
+        setMessage("Couldn't remove it from the album. You can remove it in the Photos app."),
+      );
+    }
   };
 
+  // ----- Albums -----
+  const fileIntoAlbum = async (album: AlbumRef, create = false) => {
+    if (!current || busy) return;
+    const item = current;
+    setAlbumSheetOpen(false);
+    setBusy(true);
+    try {
+      const target = create ? await createAlbumWith(album.title, item.id) : album;
+      if (!create) await addToAlbum(album.id, item.id);
+      const ref = { id: target.id, title: target.title };
+      setLastAlbum(ref);
+      saveLastAlbum(ref);
+      setMessage(`Added to "${ref.title}"`);
+      pendingAlbumRef.current = { itemId: item.id, albumId: ref.id };
+      cardRef.current?.swipe('keep'); // fly away and count as kept
+    } catch {
+      setMessage("Couldn't add to that album. Check Photos access is set to Full Access.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // ----- Files / iCloud Drive -----
+  const chooseFolder = async (): Promise<Directory | null> => {
+    try {
+      const folder = await pickFilesFolder();
+      setFilesFolder(folder);
+      return folder;
+    } catch {
+      return null; // you tapped Cancel
+    }
+  };
+
+  const saveCurrentToFiles = async () => {
+    if (!current || busy) return;
+    const item = current;
+    const folder = filesFolder ?? (await chooseFolder());
+    if (!folder) return;
+    setBusy(true);
+    try {
+      const name = await saveToFolder(folder, item.id);
+      setMessage(`Saved ${name} to "${folder.name}". Swipe left if you no longer need it on your phone.`);
+    } catch {
+      Alert.alert(
+        "Couldn't save directly",
+        'Use the iPhone share sheet instead? Choose "Save to Files" there.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Open share sheet', onPress: () => shareItem(item.id).catch(() => {}) },
+        ],
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // ----- Deleting -----
   const keepRescued = (rescued: MediaItem[]) => {
     if (rescued.length === 0) return;
     const ids = new Set(rescued.map((r) => r.id));
     setMarked((m) => m.filter((x) => !ids.has(x.id)));
     setKeptIds((prev) => {
-      const next = new Set(prev);
-      ids.forEach((id) => next.add(id));
-      return next;
+      const n = new Set(prev);
+      ids.forEach((id) => n.add(id));
+      return n;
     });
   };
 
@@ -210,13 +293,11 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
       const gone = new Set(toDelete.map((m) => m.id));
       keepRescued(rescued);
       setMarked((m) => m.filter((x) => !gone.has(x.id)));
+      setAllItems((all) => all?.filter((x) => !gone.has(x.id)) ?? null);
       setHistory((h) => h.filter((e) => !gone.has(e.item.id)));
       setDeletedCount((c) => c + toDelete.length);
       setScreen('swipe');
-      setMessage(
-        `Deleted ${toDelete.length}. To free the space now, empty Photos › Albums › Recently Deleted.`,
-      );
-      restartFeed();
+      setMessage(`Deleted ${toDelete.length}. To free the space now, empty Photos › Albums › Recently Deleted.`);
     } catch {
       setMessage('Nothing was deleted.');
     } finally {
@@ -224,17 +305,21 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
     }
   };
 
-  const openPicker = () => {
-    setPickerOpen(true);
-    if (oldest === null) oldestItemDate().then(setOldest).catch(() => {});
+  // ----- Choosing what to review -----
+  const applySource = (newSource: Source, label: string) => {
+    setSourcePickerOpen(false);
+    setSource(newSource);
+    setSourceLabel(label);
+    saveSource(newSource, label);
+    setBefore(null);
+    setStartLabel('Newest');
+    setReloadKey((k) => k + 1);
   };
 
   const pickMonth = (newBefore: number | null, label: string) => {
-    setPickerOpen(false);
+    setMonthPickerOpen(false);
     setBefore(newBefore);
-    beforeRef.current = newBefore;
     setStartLabel(label);
-    restartFeed();
   };
 
   // ----- Screens -----
@@ -256,44 +341,61 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
     );
   }
 
-  const current = queue[0];
-  const next = queue[1];
   const reviewed = keptIds.size + marked.length + deletedCount;
   const markedBytes = marked.reduce((sum, m) => sum + m.estimatedBytes, 0);
+  const progress = scopeTotal > 0 ? 1 - remaining.length / scopeTotal : 0;
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 4, paddingBottom: insets.bottom + 8 }]}>
+      {/* Progress: how many left out of the total */}
+      <View style={styles.progressBox}>
+        <Text style={styles.progressText}>
+          {allItems === null ? (
+            'Counting photos…'
+          ) : (
+            <>
+              <Text style={styles.progressBig}>{formatCount(remaining.length)}</Text> left to review
+              {before !== null ? ` (${startLabel} and older)` : ''} ·{' '}
+              <Text style={styles.progressBig}>{formatCount(total)}</Text> total in {sourceLabel}
+            </>
+          )}
+        </Text>
+        <View style={styles.progressTrack}>
+          <View style={[styles.progressFill, { width: `${Math.round(progress * 100)}%` }]} />
+        </View>
+      </View>
+
       {/* Counter */}
       <View style={styles.stats}>
-        <Stat label="Reviewed" value={String(reviewed)} />
-        <Stat label="To delete" value={String(marked.length)} color="#ff4d4f" />
+        <Stat label="Reviewed" value={formatCount(reviewed)} />
+        <Stat label="To delete" value={formatCount(marked.length)} color="#ff4d4f" />
         <Stat label="Frees" value={`~${formatBytes(markedBytes)}`} color="#2ecc71" />
       </View>
 
-      {/* Start-from and Review buttons */}
+      {/* What to review, which month, and the Review screen */}
       <View style={styles.toolbar}>
-        <Pressable style={styles.chip} onPress={openPicker}>
-          <Text style={styles.chipText}>From: {startLabel} ▾</Text>
-        </Pressable>
-        <Pressable
-          style={[styles.chip, marked.length > 0 && styles.chipAlert]}
+        <Chip label={`${sourceLabel} ▾`} onPress={() => setSourcePickerOpen(true)} />
+        <Chip label={`From: ${startLabel} ▾`} onPress={() => setMonthPickerOpen(true)} />
+        <Chip
+          label={`Review (${marked.length})`}
+          alert={marked.length > 0}
           onPress={() => setScreen('review')}
-        >
-          <Text style={styles.chipText}>Review ({marked.length})</Text>
-        </Pressable>
+        />
       </View>
 
       {limitedAccess && (
         <Pressable onPress={() => Linking.openSettings()}>
           <Text style={styles.banner}>
-            You've only shared some photos with this app. Tap to allow all photos in Settings.
+            Only some photos are shared with this app, and albums won't work. Tap, then choose Photos › Full Access.
           </Text>
         </Pressable>
       )}
 
       {/* The swipe stack */}
       <View style={styles.stack}>
-        {current ? (
+        {allItems === null ? (
+          <Centered><ActivityIndicator color="#fff" /></Centered>
+        ) : current ? (
           <>
             {next && <PreviewCard key={`preview-${next.id}`} item={next} />}
             <SwipeCard
@@ -303,28 +405,61 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
               onSwiped={(action) => handleSwiped(current, action)}
             />
           </>
-        ) : exhausted ? (
+        ) : (
           <Centered>
-            <Text style={styles.bigText}>All done{before ? ` from ${startLabel}` : ''}.</Text>
+            <Text style={styles.bigText}>All done in {sourceLabel}.</Text>
             <Text style={styles.smallText}>
               {marked.length > 0 ? `Tap Review to delete ${marked.length} items.` : 'Nothing left to swipe.'}
             </Text>
           </Centered>
-        ) : (
-          <Centered><ActivityIndicator color="#fff" /></Centered>
         )}
       </View>
 
-      {/* Bottom buttons (you can tap these instead of swiping) */}
-      <View style={styles.actions}>
-        <RoundButton label="Delete" color="#ff4d4f" disabled={!current} onPress={() => cardRef.current?.swipe('delete')} />
-        <RoundButton label="Undo" color="#aaa" small disabled={history.length === 0} onPress={undo} />
-        <RoundButton label="Keep" color="#2ecc71" disabled={!current} onPress={() => cardRef.current?.swipe('keep')} />
+      {/* Organise: albums and Files */}
+      <View style={styles.organiseRow}>
+        <Chip label="＋ Album" onPress={() => setAlbumSheetOpen(true)} disabled={!current || busy} />
+        {lastAlbum && (
+          <Chip
+            label={`＋ ${lastAlbum.title}`}
+            onPress={() => fileIntoAlbum(lastAlbum)}
+            disabled={!current || busy}
+          />
+        )}
+        <Chip
+          label={filesFolder ? `Save to ${filesFolder.name}` : 'Save to Files'}
+          onPress={saveCurrentToFiles}
+          onLongPress={chooseFolder}
+          disabled={!current || busy}
+        />
       </View>
 
-      {message && <Text style={[styles.toast, { bottom: insets.bottom + 110 }]}>{message}</Text>}
+      {/* Main buttons (you can tap these instead of swiping) */}
+      <View style={styles.actions}>
+        <RoundButton label="Delete" color="#ff4d4f" disabled={!current || busy} onPress={() => cardRef.current?.swipe('delete')} />
+        <RoundButton label="Undo" color="#aaa" small disabled={history.length === 0} onPress={undo} />
+        <RoundButton label="Keep" color="#2ecc71" disabled={!current || busy} onPress={() => cardRef.current?.swipe('keep')} />
+      </View>
 
-      <MonthPicker visible={pickerOpen} oldest={oldest} onPick={pickMonth} onClose={() => setPickerOpen(false)} />
+      {message && <Text style={[styles.toast, { bottom: insets.bottom + 150 }]}>{message}</Text>}
+
+      <MonthPicker
+        visible={monthPickerOpen}
+        oldest={oldest}
+        onPick={pickMonth}
+        onClose={() => setMonthPickerOpen(false)}
+      />
+      <SourcePicker
+        visible={sourcePickerOpen}
+        current={source}
+        onApply={applySource}
+        onClose={() => setSourcePickerOpen(false)}
+      />
+      <AlbumSheet
+        visible={albumSheetOpen}
+        onPick={(album) => fileIntoAlbum(album)}
+        onCreate={(name) => fileIntoAlbum({ id: '', title: name }, true)}
+        onClose={() => setAlbumSheetOpen(false)}
+      />
     </View>
   );
 }
@@ -343,6 +478,27 @@ function Stat({ label, value, color = '#fff' }: { label: string; value: string; 
   );
 }
 
+function Chip(props: {
+  label: string;
+  onPress: () => void;
+  onLongPress?: () => void;
+  disabled?: boolean;
+  alert?: boolean;
+}) {
+  return (
+    <Pressable
+      style={[styles.chip, props.alert && styles.chipAlert, props.disabled && styles.disabled]}
+      onPress={props.onPress}
+      onLongPress={props.onLongPress}
+      disabled={props.disabled}
+    >
+      <Text style={styles.chipText} numberOfLines={1}>
+        {props.label}
+      </Text>
+    </Pressable>
+  );
+}
+
 function RoundButton(props: {
   label: string;
   color: string;
@@ -350,7 +506,7 @@ function RoundButton(props: {
   disabled?: boolean;
   small?: boolean;
 }) {
-  const size = props.small ? 58 : 74;
+  const size = props.small ? 56 : 70;
   return (
     <Pressable
       onPress={props.onPress}
@@ -385,19 +541,26 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   primaryButtonText: { color: '#fff', fontSize: 17, fontWeight: '700' },
-  stats: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 6 },
+  progressBox: { paddingHorizontal: 14, paddingTop: 2, paddingBottom: 6 },
+  progressText: { color: '#aaa', fontSize: 13, textAlign: 'center' },
+  progressBig: { color: '#fff', fontWeight: '800', fontSize: 15 },
+  progressTrack: { height: 4, backgroundColor: '#222', borderRadius: 2, marginTop: 6, overflow: 'hidden' },
+  progressFill: { height: 4, backgroundColor: '#4da3ff' },
+  stats: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 4 },
   stat: { alignItems: 'center' },
-  statValue: { fontSize: 22, fontWeight: '800' },
+  statValue: { fontSize: 20, fontWeight: '800' },
   statLabel: { color: '#888', fontSize: 12, marginTop: 2 },
-  toolbar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 14,
+  toolbar: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingVertical: 8 },
+  organiseRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingTop: 6, justifyContent: 'center' },
+  chip: {
+    flexShrink: 1,
+    backgroundColor: '#222',
+    paddingHorizontal: 12,
     paddingVertical: 8,
+    borderRadius: 18,
   },
-  chip: { backgroundColor: '#222', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18 },
   chipAlert: { backgroundColor: '#5a1d1e' },
-  chipText: { color: '#fff', fontSize: 14, fontWeight: '600' },
+  chipText: { color: '#fff', fontSize: 13, fontWeight: '600' },
   banner: {
     color: '#ffd666',
     backgroundColor: '#3a2f0b',

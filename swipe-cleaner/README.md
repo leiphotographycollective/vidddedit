@@ -12,11 +12,22 @@ A Tinder-style camera roll cleaner for iPhone. Swipe left to mark a photo or vid
 - Photos you keep never come back. The app remembers them, even after you close it.
 - The counter at the top shows how many you've reviewed, how many are marked, and roughly how much space they take up.
 - **From: Newest ▾** lets you start from a particular month instead.
+- **Choose what to review**: tap the first button at the top (it says "All photos" at first). Then tick one or more albums, including iPhone's own ones like Screenshots or Videos. Your choice is remembered.
+- **Progress line**: shows how many are left to review and how many there are in total in what you've chosen.
+
+### Organising
+- **＋ Album** adds the current photo to one of your albums, or a new one, in the Photos app. It then counts as kept. With iCloud Photos switched on (Settings › your name › iCloud › Photos), these albums show up on your Mac and iPad automatically.
+- After the first use, a **＋ [album name]** button files photos into the same album with one tap.
+- **Undo** after adding to an album also takes the photo back out of that album.
+- **Save to Files** copies the original file into a folder you choose, for example in iCloud Drive. That folder then shows up in Finder on your Mac. The first time, iPhone asks you to pick the folder. **Press and hold** the button to change folders. Saving makes a copy: the photo stays in your library until you swipe it left.
 
 ### Good to know
 - **Deleted items go to Recently Deleted for 30 days** (an iPhone rule). The space only comes back once you empty it: Photos › Albums › Recently Deleted.
 - The storage number is an **estimate**. Apple doesn't give apps exact file sizes cheaply, so the app works it out from the photo's resolution or the video's length.
-- Nothing leaves your phone. The app has no internet features at all.
+- The app has no internet features of its own. Photos only leave your phone through iCloud (albums, and Files folders in iCloud Drive), as they normally would.
+- **Albums need Full Access** to Photos (Settings › Expo Go › Photos › Full Access). "Limited" access isn't enough for albums.
+- **Saving to iCloud Drive and also keeping the photo in iCloud Photos uses your iCloud storage twice.** Saving to Files makes most sense for things you then delete from your library.
+- You need to pick the Files folder again each time you reopen the app. iPhone only lets an app reuse the folder while it stays open.
 
 ---
 
@@ -72,8 +83,10 @@ Only worth it if you find yourself using the app regularly.
 | `src/SwipeCard.tsx` | The draggable card, including the swipe animation and video playback. |
 | `src/ReviewScreen.tsx` | The grid of marked items and the batch delete button. |
 | `src/MonthPicker.tsx` | The "start from a month" list. |
-| `src/media.ts` | Everything that talks to the photo library: loading photos, estimating size, deleting. |
+| `src/SourcePicker.tsx` | The "what to review" album list (tick one or more). |
+| `src/AlbumSheet.tsx` | The "Add to album" list, including making a new album. |
+| `src/media.ts` | Everything that talks to the photo library and Files: loading photos, albums, saving to folders, estimating size, deleting. |
 | `src/storage.ts` | Saves your progress (what you've kept and marked) on the phone. |
 | `app.json` | App settings: name, and the message iPhone shows when asking for photo access. |
 
-Built with Expo SDK 58, `expo-media-library` (photo access), `expo-video` (video playback), `expo-image` (fast photo display), `react-native-gesture-handler` and `react-native-reanimated` (smooth swiping), and AsyncStorage (remembering progress).
+Built with Expo SDK 58, `expo-media-library` (photo access), `expo-video` (video playback), `expo-image` (fast photo display), `react-native-gesture-handler` and `react-native-reanimated` (smooth swiping), AsyncStorage (remembering progress), `expo-file-system` (saving to a Files folder) and `expo-sharing` (the share sheet backup).

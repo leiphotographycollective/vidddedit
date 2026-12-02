@@ -31,7 +31,8 @@
           "photosPermission": "Swipe Cleaner needs access to your photos and videos so you can review and delete them. Nothing leaves your phone.",
           "savePhotosPermission": false
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "backgroundColor": "#000000"
   }

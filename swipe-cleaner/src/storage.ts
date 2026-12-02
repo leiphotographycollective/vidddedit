@@ -2,7 +2,7 @@
 // AsyncStorage is a simple key/value store: we save text under a name and read it back later.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { MediaItem } from './media';
+import type { MediaItem, Source } from './media';
 
 const KEPT_KEY = 'swipe-cleaner/kept-ids';
 const MARKED_KEY = 'swipe-cleaner/marked-items';
@@ -41,4 +41,40 @@ export async function saveMarked(marked: MediaItem[]): Promise<void> {
 
 export async function saveDeletedCount(count: number): Promise<void> {
   await AsyncStorage.setItem(DELETED_KEY, String(count));
+}
+
+// Which albums you chose to review, and the album you last added a photo to.
+const SOURCE_KEY = 'swipe-cleaner/source';
+const LAST_ALBUM_KEY = 'swipe-cleaner/last-album';
+
+export type SavedChoices = {
+  source: Source;
+  sourceLabel: string;
+  lastAlbum: { id: string; title: string } | null;
+};
+
+export async function loadChoices(): Promise<SavedChoices> {
+  try {
+    const [sourceRaw, lastRaw] = await Promise.all([
+      AsyncStorage.getItem(SOURCE_KEY),
+      AsyncStorage.getItem(LAST_ALBUM_KEY),
+    ]);
+    const saved = sourceRaw ? (JSON.parse(sourceRaw) as { source: Source; label: string }) : null;
+    return {
+      source: saved?.source ?? { kind: 'all' },
+      sourceLabel: saved?.label ?? 'All photos',
+      lastAlbum: lastRaw ? (JSON.parse(lastRaw) as { id: string; title: string }) : null,
+    };
+  } catch {
+    return { source: { kind: 'all' }, sourceLabel: 'All photos', lastAlbum: null };
+  }
+}
+
+export async function saveSource(source: Source, label: string): Promise<void> {
+  await AsyncStorage.setItem(SOURCE_KEY, JSON.stringify({ source, label }));
+}
+
+export async function saveLastAlbum(album: { id: string; title: string } | null): Promise<void> {
+  if (album) await AsyncStorage.setItem(LAST_ALBUM_KEY, JSON.stringify(album));
+  else await AsyncStorage.removeItem(LAST_ALBUM_KEY);
 }
