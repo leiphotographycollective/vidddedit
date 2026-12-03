@@ -1,4 +1,4 @@
-// One full-screen card you can drag left (delete) or right (keep).
+// One full-screen card you can drag left (delete), right (keep) or up (skip for now).
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useImperativeHandle, useState, type Ref } from 'react';
@@ -15,7 +15,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { formatDuration, type MediaItem } from './media';
 
-export type SwipeDirection = 'keep' | 'delete';
+export type SwipeDirection = 'keep' | 'delete' | 'skip';
 export type SwipeCardHandle = { swipe: (direction: SwipeDirection) => void };
 
 type Props = {
@@ -25,33 +25,49 @@ type Props = {
 };
 
 export function SwipeCard({ item, onSwiped, ref }: Props) {
-  const { width: screenWidth } = useWindowDimensions();
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   // How far the card has been dragged sideways. A "shared value" lives on the animation
   // thread, so the card follows your finger smoothly without waiting on the rest of the app.
   const translateX = useSharedValue(0);
+  const translateY = useSharedValue(0);
   const threshold = screenWidth * 0.28; // drag past ~a quarter of the screen to count as a swipe
+  const upThreshold = screenHeight * 0.18;
 
   const flyAway = (direction: SwipeDirection) => {
     'worklet';
+    const done = (finished?: boolean) => {
+      'worklet';
+      if (finished) scheduleOnRN(onSwiped, direction);
+    };
+    if (direction === 'skip') {
+      translateY.set(withTiming(-screenHeight * 1.2, { duration: 220 }, done));
+      return;
+    }
     const target = (direction === 'keep' ? 1 : -1) * screenWidth * 1.5;
-    translateX.set(
-      withTiming(target, { duration: 220 }, (finished) => {
-        if (finished) scheduleOnRN(onSwiped, direction);
-      }),
-    );
+    translateX.set(withTiming(target, { duration: 220 }, done));
   };
 
-  // Lets the Keep / Delete buttons trigger the same fly-away animation.
+  // Lets the Keep / Delete / Skip buttons trigger the same fly-away animation.
   useImperativeHandle(ref, () => ({ swipe: (direction) => flyAway(direction) }));
 
   const pan = usePanGesture({
-    activeOffsetX: [-12, 12], // ignore tiny movements so taps still work (e.g. play a video)
+    // Ignore tiny movements so taps still work (e.g. to play a video).
+    activeOffsetX: [-12, 12],
+    activeOffsetY: [-12, 12],
     onUpdate: (e) => {
       'worklet';
       translateX.set(e.translationX);
+      translateY.set(Math.min(0, e.translationY)); // only follows your finger upwards
     },
     onDeactivate: (e) => {
       'worklet';
+      // Mostly upwards and far enough (or a quick flick up) = skip.
+      const mostlyUp = -e.translationY > Math.abs(e.translationX);
+      if (mostlyUp && (-e.translationY > upThreshold || e.velocityY < -900)) {
+        flyAway('skip');
+        return;
+      }
+      translateY.set(withSpring(0));
       const fastFlick = Math.abs(e.velocityX) > 900;
       if (Math.abs(e.translationX) > threshold || fastFlick) {
         const goingRight = Math.abs(e.translationX) > threshold ? e.translationX > 0 : e.velocityX > 0;
@@ -65,6 +81,7 @@ export function SwipeCard({ item, onSwiped, ref }: Props) {
   const cardStyle = useAnimatedStyle(() => ({
     transform: [
       { translateX: translateX.get() },
+      { translateY: translateY.get() },
       { rotate: `${interpolate(translateX.get(), [-screenWidth, screenWidth], [-12, 12])}deg` },
     ],
   }));
@@ -73,6 +90,9 @@ export function SwipeCard({ item, onSwiped, ref }: Props) {
   }));
   const deleteLabelStyle = useAnimatedStyle(() => ({
     opacity: interpolate(translateX.get(), [-threshold, 0], [1, 0], 'clamp'),
+  }));
+  const skipLabelStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(translateY.get(), [-upThreshold, 0], [1, 0], 'clamp'),
   }));
 
   return (
@@ -85,6 +105,9 @@ export function SwipeCard({ item, onSwiped, ref }: Props) {
         </Animated.View>
         <Animated.View style={[styles.stamp, styles.deleteStamp, deleteLabelStyle]} pointerEvents="none">
           <Text style={[styles.stampText, { color: '#ff4d4f' }]}>DELETE</Text>
+        </Animated.View>
+        <Animated.View style={[styles.stamp, styles.skipStamp, skipLabelStyle]} pointerEvents="none">
+          <Text style={[styles.stampText, { color: '#4da3ff' }]}>LATER</Text>
         </Animated.View>
       </Animated.View>
     </GestureDetector>
@@ -164,6 +187,7 @@ const styles = StyleSheet.create({
   },
   keepStamp: { left: 24, borderColor: '#2ecc71', transform: [{ rotate: '-14deg' }] },
   deleteStamp: { right: 24, borderColor: '#ff4d4f', transform: [{ rotate: '14deg' }] },
+  skipStamp: { alignSelf: 'center', top: undefined, bottom: 60, borderColor: '#4da3ff' },
   stampText: { fontSize: 34, fontWeight: '900', letterSpacing: 2 },
   playBadge: {
     position: 'absolute',

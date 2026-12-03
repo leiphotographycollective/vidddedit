@@ -3,7 +3,7 @@ import { usePermissions } from 'expo-media-library';
 import { StatusBar } from 'expo-status-bar';
 import type { Directory } from 'expo-file-system';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -26,6 +26,7 @@ import {
 import { MonthPicker } from './src/MonthPicker';
 import { ReviewScreen } from './src/ReviewScreen';
 import { SourcePicker } from './src/SourcePicker';
+import { VideoGallery } from './src/VideoGallery';
 import {
   loadChoices,
   loadProgress,
@@ -97,9 +98,14 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
   const [before, setBefore] = useState<number | null>(null);
   const [startLabel, setStartLabel] = useState('Newest');
   const [history, setHistory] = useState<HistoryEntry[]>([]);
+  // Skipped items go to the back of the pile for this session (in the order you skipped them).
+  const [skipped, setSkipped] = useState<string[]>([]);
+  // A photo/video to show next, ahead of the normal order (from the Videos gallery, or after Undo).
+  const [pinnedId, setPinnedId] = useState<string | null>(null);
+  const [backToVideos, setBackToVideos] = useState(false);
 
   // ----- Screens, pop-ups and messages -----
-  const [screen, setScreen] = useState<'swipe' | 'review'>('swipe');
+  const [screen, setScreen] = useState<'swipe' | 'review' | 'videos'>('swipe');
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
   const [sourcePickerOpen, setSourcePickerOpen] = useState(false);
   const [albumSheetOpen, setAlbumSheetOpen] = useState(false);
@@ -165,16 +171,19 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
   // ----- Counting -----
   // "Remaining" = in the chosen albums (and month), not yet kept or marked. Newest first.
   const markedIds = useMemo(() => new Set(marked.map((m) => m.id)), [marked]);
-  const remaining = useMemo(
-    () =>
-      (allItems ?? []).filter(
-        (i) =>
-          !keptIds.has(i.id) &&
-          !markedIds.has(i.id) &&
-          (before === null || (i.createdAt ?? 0) < before),
-      ),
-    [allItems, keptIds, markedIds, before],
-  );
+  const remaining = useMemo(() => {
+    const open = (allItems ?? []).filter(
+      (i) => !keptIds.has(i.id) && !markedIds.has(i.id) && (before === null || (i.createdAt ?? 0) < before),
+    );
+    // Order: pinned item first, then normal (newest first), then skipped ones at the back.
+    const skippedSet = new Set(skipped);
+    const byId = new Map(open.map((i) => [i.id, i]));
+    const later = skipped.map((id) => byId.get(id)).filter((i): i is MediaItem => !!i);
+    const ordered = [...open.filter((i) => !skippedSet.has(i.id)), ...later];
+    const pinned = pinnedId ? byId.get(pinnedId) : undefined;
+    return pinned ? [pinned, ...ordered.filter((i) => i.id !== pinned.id)] : ordered;
+  }, [allItems, keptIds, markedIds, before, skipped, pinnedId]);
+  const remainingVideos = useMemo(() => remaining.filter((i) => i.type === 'video'), [remaining]);
   const total = allItems?.length ?? 0;
   const scopeTotal = useMemo(
     () => (before === null ? total : (allItems ?? []).filter((i) => (i.createdAt ?? 0) < before).length),
@@ -195,8 +204,18 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
     ]);
     if (action === 'keep') {
       setKeptIds((prev) => new Set(prev).add(item.id));
-    } else {
+    } else if (action === 'delete') {
       setMarked((m) => [...m.filter((x) => x.id !== item.id), item]);
+    }
+    // Skipped: move to the back. Kept/deleted: no longer skipped.
+    setSkipped((s) => [...s.filter((id) => id !== item.id), ...(action === 'skip' ? [item.id] : [])]);
+    if (item.id === pinnedId) {
+      setPinnedId(null);
+      // Picked from the Videos gallery: go back there to choose the next one.
+      if (backToVideos) {
+        setBackToVideos(false);
+        setScreen('videos');
+      }
     }
   };
 
@@ -211,6 +230,9 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
       return n;
     });
     setMarked((m) => m.filter((x) => x.id !== last.item.id));
+    setSkipped((s) => s.filter((id) => id !== last.item.id));
+    setPinnedId(last.item.id); // show it again straight away
+    setBackToVideos(false);
     if (last.action === 'album' && last.albumId) {
       removeFromAlbum(last.albumId, last.item.id).catch(() =>
         setMessage("Couldn't remove it from the album. You can remove it in the Photos app."),
@@ -341,6 +363,20 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
     );
   }
 
+  if (screen === 'videos') {
+    return (
+      <VideoGallery
+        videos={remainingVideos}
+        onPick={(item) => {
+          setPinnedId(item.id);
+          setBackToVideos(true);
+          setScreen('swipe');
+        }}
+        onClose={() => setScreen('swipe')}
+      />
+    );
+  }
+
   const reviewed = keptIds.size + marked.length + deletedCount;
   const markedBytes = marked.reduce((sum, m) => sum + m.estimatedBytes, 0);
   const progress = scopeTotal > 0 ? 1 - remaining.length / scopeTotal : 0;
@@ -373,15 +409,21 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
       </View>
 
       {/* What to review, which month, and the Review screen */}
-      <View style={styles.toolbar}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.toolbarScroll}
+        contentContainerStyle={styles.toolbar}
+      >
         <Chip label={`${sourceLabel} ▾`} onPress={() => setSourcePickerOpen(true)} />
         <Chip label={`From: ${startLabel} ▾`} onPress={() => setMonthPickerOpen(true)} />
+        <Chip label={`▶ Videos (${formatCount(remainingVideos.length)})`} onPress={() => setScreen('videos')} />
         <Chip
           label={`Review (${marked.length})`}
           alert={marked.length > 0}
           onPress={() => setScreen('review')}
         />
-      </View>
+      </ScrollView>
 
       {limitedAccess && (
         <Pressable onPress={() => Linking.openSettings()}>
@@ -436,7 +478,8 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
       {/* Main buttons (you can tap these instead of swiping) */}
       <View style={styles.actions}>
         <RoundButton label="Delete" color="#ff4d4f" disabled={!current || busy} onPress={() => cardRef.current?.swipe('delete')} />
-        <RoundButton label="Undo" color="#aaa" small disabled={history.length === 0} onPress={undo} />
+        <RoundButton label="↶ Undo" color="#ffd666" disabled={history.length === 0} onPress={undo} />
+        <RoundButton label="Skip ↑" color="#4da3ff" disabled={!current || busy} onPress={() => cardRef.current?.swipe('skip')} />
         <RoundButton label="Keep" color="#2ecc71" disabled={!current || busy} onPress={() => cardRef.current?.swipe('keep')} />
       </View>
 
@@ -506,7 +549,7 @@ function RoundButton(props: {
   disabled?: boolean;
   small?: boolean;
 }) {
-  const size = props.small ? 56 : 70;
+  const size = props.small ? 56 : 68;
   return (
     <Pressable
       onPress={props.onPress}
@@ -550,6 +593,7 @@ const styles = StyleSheet.create({
   stat: { alignItems: 'center' },
   statValue: { fontSize: 20, fontWeight: '800' },
   statLabel: { color: '#888', fontSize: 12, marginTop: 2 },
+  toolbarScroll: { flexGrow: 0 },
   toolbar: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingVertical: 8 },
   organiseRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingTop: 6, justifyContent: 'center' },
   chip: {
@@ -578,7 +622,7 @@ const styles = StyleSheet.create({
     paddingTop: 10,
   },
   round: { borderWidth: 3, alignItems: 'center', justifyContent: 'center', backgroundColor: '#111' },
-  roundText: { fontSize: 14, fontWeight: '800' },
+  roundText: { fontSize: 13, fontWeight: '800' },
   disabled: { opacity: 0.3 },
   toast: {
     position: 'absolute',

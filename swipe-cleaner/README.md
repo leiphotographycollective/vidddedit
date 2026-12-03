@@ -6,7 +6,9 @@ A Tinder-style camera roll cleaner for iPhone. Swipe left to mark a photo or vid
 
 - Shows one photo or video at a time, newest first.
 - **Swipe left** (or tap **Delete**) marks it for deletion. **Swipe right** (or tap **Keep**) keeps it.
-- **Undo** reverses your last swipe, and you can keep pressing it to go further back.
+- **Swipe up** (or tap **Skip**) to decide later. Skipped items go to the back of the pile until you close the app.
+- **Undo** (yellow button) reverses your last swipe, skip or album add. You can keep pressing it to go further back.
+- **▶ Videos** (top row, scroll sideways if you can't see it) shows every video still waiting for review in a grid. You can sort it newest first or biggest first. Tap one to review it, and after you swipe it you're taken back to the grid.
 - Videos show a still frame. Tap to play, and tap again to pause.
 - **Review** shows everything you've marked in a grid. Tap any photo to rescue it, then tap one button to delete the rest. Your iPhone asks you to confirm once for the whole batch.
 - Photos you keep never come back. The app remembers them, even after you close it.
@@ -85,6 +87,7 @@ Only worth it if you find yourself using the app regularly.
 | `src/MonthPicker.tsx` | The "start from a month" list. |
 | `src/SourcePicker.tsx` | The "what to review" album list (tick one or more). |
 | `src/AlbumSheet.tsx` | The "Add to album" list, including making a new album. |
+| `src/VideoGallery.tsx` | The scrollable grid of videos still to review. |
 | `src/media.ts` | Everything that talks to the photo library and Files: loading photos, albums, saving to folders, estimating size, deleting. |
 | `src/storage.ts` | Saves your progress (what you've kept and marked) on the phone. |
 | `app.json` | App settings: name, and the message iPhone shows when asking for photo access. |
