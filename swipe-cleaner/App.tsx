@@ -10,10 +10,14 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { AlbumSheet } from './src/AlbumSheet';
 import {
   addToAlbum,
+  addToNamedAlbum,
   createAlbumWith,
+  dayKey,
   deleteItems,
   formatBytes,
   formatCount,
+  formatDay,
+  loadAlbumMembership,
   loadAllItems,
   oldestDate,
   pickFilesFolder,
@@ -29,8 +33,12 @@ import { SourcePicker } from './src/SourcePicker';
 import { VideoGallery } from './src/VideoGallery';
 import {
   loadChoices,
+  loadDayLabels,
+  loadHideInAlbum,
   loadProgress,
+  saveDayLabels,
   saveDeletedCount,
+  saveHideInAlbum,
   saveKept,
   saveLastAlbum,
   saveMarked,
@@ -77,7 +85,12 @@ function PermissionGate() {
 
 
 type AlbumRef = { id: string; title: string };
-type HistoryEntry = { item: MediaItem; action: SwipeDirection | 'album'; albumId?: string };
+type HistoryEntry = {
+  item: MediaItem;
+  action: SwipeDirection | 'album';
+  albumId?: string;
+  albumTitle?: string;
+};
 
 // Step 2: the actual app.
 function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
@@ -91,6 +104,15 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
   const [source, setSource] = useState<Source>({ kind: 'all' });
   const [sourceLabel, setSourceLabel] = useState('All photos');
   const [lastAlbum, setLastAlbum] = useState<AlbumRef | null>(null);
+  const [dayLabels, setDayLabels] = useState<Record<string, string>>({});
+  const [hideInAlbum, setHideInAlbum] = useState(false);
+
+  // Which albums each photo is already in (null = still checking).
+  const [membership, setMembership] = useState<Map<string, string[]> | null>(null);
+  // "Label as you go": every photo you keep is also added to this album. Off when null.
+  const [labelMode, setLabelMode] = useState<{ title: string } | null>(null);
+  const [labelSheetOpen, setLabelSheetOpen] = useState(false);
+  const labelQueueRef = useRef<Promise<void>>(Promise.resolve());
 
   // ----- Everything in the chosen albums, and where we are in it -----
   const [allItems, setAllItems] = useState<MediaItem[] | null>(null); // null = still loading
@@ -116,20 +138,57 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
 
   const cardRef = useRef<SwipeCardHandle>(null);
   // Set just before the card flies away after being added to an album, so Undo knows which album.
-  const pendingAlbumRef = useRef<{ itemId: string; albumId: string } | null>(null);
+  const pendingAlbumRef = useRef<{ itemId: string; albumId: string; albumTitle: string } | null>(null);
 
   // Load saved progress and choices once when the app opens.
   useEffect(() => {
-    Promise.all([loadProgress(), loadChoices()]).then(([saved, choices]) => {
+    Promise.all([loadProgress(), loadChoices(), loadDayLabels(), loadHideInAlbum()]).then(
+      ([saved, choices, labels, hide]) => {
       setKeptIds(saved.keptIds);
       setMarked(saved.marked);
       setDeletedCount(saved.deletedCount);
       setSource(choices.source);
       setSourceLabel(choices.sourceLabel);
       setLastAlbum(choices.lastAlbum);
+      setDayLabels(labels);
+      setHideInAlbum(hide);
       setReady(true);
-    });
+      },
+    );
   }, []);
+
+  // Check which albums each photo is in (in the background, once the app has opened).
+  useEffect(() => {
+    if (!ready) return;
+    let cancelled = false;
+    loadAlbumMembership()
+      .then((m) => !cancelled && setMembership(m))
+      .catch(() => !cancelled && setMembership(new Map())); // e.g. only Limited access
+    return () => {
+      cancelled = true;
+    };
+  }, [ready]);
+
+  // Keep our "which albums is it in" list up to date when we add or remove photos.
+  const noteAdded = (itemIds: string[], title: string) =>
+    setMembership((prev) => {
+      if (!prev) return prev;
+      const next = new Map(prev);
+      for (const id of itemIds) {
+        const list = next.get(id) ?? [];
+        if (!list.includes(title)) next.set(id, [...list, title]);
+      }
+      return next;
+    });
+  const noteRemoved = (itemId: string, title: string) =>
+    setMembership((prev) => {
+      if (!prev) return prev;
+      const next = new Map(prev);
+      const list = (next.get(itemId) ?? []).filter((t) => t !== title);
+      if (list.length > 0) next.set(itemId, list);
+      else next.delete(itemId);
+      return next;
+    });
 
   // Save progress whenever it changes (kept list after a short pause, so we don't save on every swipe).
   useEffect(() => {
@@ -172,8 +231,13 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
   // "Remaining" = in the chosen albums (and month), not yet kept or marked. Newest first.
   const markedIds = useMemo(() => new Set(marked.map((m) => m.id)), [marked]);
   const remaining = useMemo(() => {
+    const hiding = hideInAlbum && membership !== null;
     const open = (allItems ?? []).filter(
-      (i) => !keptIds.has(i.id) && !markedIds.has(i.id) && (before === null || (i.createdAt ?? 0) < before),
+      (i) =>
+        !keptIds.has(i.id) &&
+        !markedIds.has(i.id) &&
+        (before === null || (i.createdAt ?? 0) < before) &&
+        !(hiding && membership.has(i.id)),
     );
     // Order: pinned item first, then normal (newest first), then skipped ones at the back.
     const skippedSet = new Set(skipped);
@@ -182,7 +246,9 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
     const ordered = [...open.filter((i) => !skippedSet.has(i.id)), ...later];
     const pinned = pinnedId ? byId.get(pinnedId) : undefined;
     return pinned ? [pinned, ...ordered.filter((i) => i.id !== pinned.id)] : ordered;
-  }, [allItems, keptIds, markedIds, before, skipped, pinnedId]);
+  }, [allItems, keptIds, markedIds, before, skipped, pinnedId, hideInAlbum, membership]);
+  // While hiding album photos, wait until we know which ones are in albums.
+  const listLoading = allItems === null || (hideInAlbum && membership === null);
   const remainingVideos = useMemo(() => remaining.filter((i) => i.type === 'video'), [remaining]);
   const total = allItems?.length ?? 0;
   const scopeTotal = useMemo(
@@ -197,13 +263,16 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
   const handleSwiped = (item: MediaItem, action: SwipeDirection) => {
     const pending = pendingAlbumRef.current;
     pendingAlbumRef.current = null;
-    const viaAlbum = pending?.itemId === item.id ? pending.albumId : undefined;
+    const viaAlbum = pending?.itemId === item.id ? pending : null;
     setHistory((h) => [
       ...h.slice(-199),
-      viaAlbum ? { item, action: 'album', albumId: viaAlbum } : { item, action },
+      viaAlbum
+        ? { item, action: 'album', albumId: viaAlbum.albumId, albumTitle: viaAlbum.albumTitle }
+        : { item, action },
     ]);
     if (action === 'keep') {
       setKeptIds((prev) => new Set(prev).add(item.id));
+      if (labelMode && !viaAlbum) labelKept(item, labelMode.title);
     } else if (action === 'delete') {
       setMarked((m) => [...m.filter((x) => x.id !== item.id), item]);
     }
@@ -234,9 +303,10 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
     setPinnedId(last.item.id); // show it again straight away
     setBackToVideos(false);
     if (last.action === 'album' && last.albumId) {
-      removeFromAlbum(last.albumId, last.item.id).catch(() =>
-        setMessage("Couldn't remove it from the album. You can remove it in the Photos app."),
-      );
+      const { albumId, albumTitle, item } = last;
+      removeFromAlbum(albumId, item.id)
+        .then(() => albumTitle && noteRemoved(item.id, albumTitle))
+        .catch(() => setMessage("Couldn't remove it from the album. You can remove it in the Photos app."));
     }
   };
 
@@ -253,13 +323,84 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
       setLastAlbum(ref);
       saveLastAlbum(ref);
       setMessage(`Added to "${ref.title}"`);
-      pendingAlbumRef.current = { itemId: item.id, albumId: ref.id };
+      noteAdded([item.id], ref.title);
+      pendingAlbumRef.current = { itemId: item.id, albumId: ref.id, albumTitle: ref.title };
       cardRef.current?.swipe('keep'); // fly away and count as kept
     } catch {
       setMessage("Couldn't add to that album. Check Photos access is set to Full Access.");
     } finally {
       setBusy(false);
     }
+  };
+
+  // ----- Label as you go -----
+  // Adds a kept photo to the label's album. Runs one at a time, so a new album isn't made twice.
+  const labelKept = (item: MediaItem, title: string) => {
+    labelQueueRef.current = labelQueueRef.current.then(async () => {
+      try {
+        const ref = await addToNamedAlbum(title, [item.id]);
+        noteAdded([item.id], ref.title);
+        // Let Undo know it was added to an album, so Undo takes it back out.
+        setHistory((h) =>
+          h.map((e) =>
+            e.item.id === item.id && e.action === 'keep'
+              ? { ...e, action: 'album', albumId: ref.id, albumTitle: ref.title }
+              : e,
+          ),
+        );
+      } catch {
+        setMessage(`Couldn't add to "${title}". Check Photos access is set to Full Access.`);
+      }
+    });
+  };
+
+  // ----- Naming days -----
+  const nameDay = (item: MediaItem) => {
+    const key = dayKey(item.createdAt);
+    const sameDay = (allItems ?? []).filter((i) => dayKey(i.createdAt) === key && !markedIds.has(i.id));
+    const save = (raw: string | undefined, makeAlbum: boolean) => {
+      const name = (raw ?? '').trim();
+      setDayLabels((prev) => {
+        const next = { ...prev };
+        if (name) next[key] = name;
+        else delete next[key];
+        saveDayLabels(next);
+        return next;
+      });
+      if (!name || !makeAlbum) return;
+      setBusy(true);
+      addToNamedAlbum(
+        name,
+        sameDay.map((i) => i.id),
+      )
+        .then((ref) => {
+          noteAdded(
+            sameDay.map((i) => i.id),
+            ref.title,
+          );
+          setMessage(`Added ${sameDay.length} items from that day to "${ref.title}".`);
+        })
+        .catch(() => setMessage("Couldn't make the album. Check Photos access is set to Full Access."))
+        .finally(() => setBusy(false));
+    };
+    Alert.prompt(
+      'Name this day',
+      `${formatDay(item.createdAt)} · ${sameDay.length} items. Leave blank to remove the name.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Save name', onPress: (v?: string) => save(v, false) },
+        { text: 'Save + put whole day in an album', onPress: (v?: string) => save(v, true) },
+      ],
+      'plain-text',
+      dayLabels[key] ?? '',
+    );
+  };
+
+  const toggleHideInAlbum = () => {
+    setHideInAlbum((h) => {
+      saveHideInAlbum(!h);
+      return !h;
+    });
   };
 
   // ----- Files / iCloud Drive -----
@@ -391,7 +532,8 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
           ) : (
             <>
               <Text style={styles.progressBig}>{formatCount(remaining.length)}</Text> left to review
-              {before !== null ? ` (${startLabel} and older)` : ''} ·{' '}
+              {before !== null ? ` (${startLabel} and older)` : ''}
+              {hideInAlbum ? ', not in albums' : ''} ·{' '}
               <Text style={styles.progressBig}>{formatCount(total)}</Text> total in {sourceLabel}
             </>
           )}
@@ -417,6 +559,11 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
       >
         <Chip label={`${sourceLabel} ▾`} onPress={() => setSourcePickerOpen(true)} />
         <Chip label={`From: ${startLabel} ▾`} onPress={() => setMonthPickerOpen(true)} />
+        <Chip
+          label={hideInAlbum ? '✓ Hiding album photos' : 'Hide album photos'}
+          active={hideInAlbum}
+          onPress={toggleHideInAlbum}
+        />
         <Chip label={`▶ Videos (${formatCount(remainingVideos.length)})`} onPress={() => setScreen('videos')} />
         <Chip
           label={`Review (${marked.length})`}
@@ -435,7 +582,7 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
 
       {/* The swipe stack */}
       <View style={styles.stack}>
-        {allItems === null ? (
+        {listLoading ? (
           <Centered><ActivityIndicator color="#fff" /></Centered>
         ) : current ? (
           <>
@@ -445,6 +592,11 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
               ref={cardRef}
               item={current}
               onSwiped={(action) => handleSwiped(current, action)}
+              albums={membership ? (membership.get(current.id) ?? []) : null}
+              dayText={`${formatDay(current.createdAt)}${
+                dayLabels[dayKey(current.createdAt)] ? ` · ${dayLabels[dayKey(current.createdAt)]}` : ''
+              }`}
+              onDayPress={() => nameDay(current)}
             />
           </>
         ) : (
@@ -458,7 +610,17 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
       </View>
 
       {/* Organise: albums and Files */}
-      <View style={styles.organiseRow}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.toolbarScroll}
+        contentContainerStyle={styles.organiseRow}
+      >
+        <Chip
+          label={labelMode ? `Labelling: ${labelMode.title}  ✕` : 'Label as you go'}
+          active={!!labelMode}
+          onPress={() => (labelMode ? setLabelMode(null) : setLabelSheetOpen(true))}
+        />
         <Chip label="＋ Album" onPress={() => setAlbumSheetOpen(true)} disabled={!current || busy} />
         {lastAlbum && (
           <Chip
@@ -473,7 +635,7 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
           onLongPress={chooseFolder}
           disabled={!current || busy}
         />
-      </View>
+      </ScrollView>
 
       {/* Main buttons (you can tap these instead of swiping) */}
       <View style={styles.actions}>
@@ -503,6 +665,20 @@ function Cleaner({ limitedAccess }: { limitedAccess: boolean }) {
         onCreate={(name) => fileIntoAlbum({ id: '', title: name }, true)}
         onClose={() => setAlbumSheetOpen(false)}
       />
+      <AlbumSheet
+        visible={labelSheetOpen}
+        title="Label as you go"
+        hint="Pick or name a label, e.g. 'Smith shoot · BTS'. Every photo you keep goes into that album until you tap the label again to stop."
+        onPick={(album) => {
+          setLabelSheetOpen(false);
+          setLabelMode({ title: album.title });
+        }}
+        onCreate={(name) => {
+          setLabelSheetOpen(false);
+          setLabelMode({ title: name }); // the album is made when you keep the first photo
+        }}
+        onClose={() => setLabelSheetOpen(false)}
+      />
     </View>
   );
 }
@@ -527,10 +703,16 @@ function Chip(props: {
   onLongPress?: () => void;
   disabled?: boolean;
   alert?: boolean;
+  active?: boolean;
 }) {
   return (
     <Pressable
-      style={[styles.chip, props.alert && styles.chipAlert, props.disabled && styles.disabled]}
+      style={[
+        styles.chip,
+        props.alert && styles.chipAlert,
+        props.active && styles.chipActive,
+        props.disabled && styles.disabled,
+      ]}
       onPress={props.onPress}
       onLongPress={props.onLongPress}
       disabled={props.disabled}
@@ -595,7 +777,7 @@ const styles = StyleSheet.create({
   statLabel: { color: '#888', fontSize: 12, marginTop: 2 },
   toolbarScroll: { flexGrow: 0 },
   toolbar: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingVertical: 8 },
-  organiseRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingTop: 6, justifyContent: 'center' },
+  organiseRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingTop: 6 },
   chip: {
     flexShrink: 1,
     backgroundColor: '#222',
@@ -604,6 +786,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
   },
   chipAlert: { backgroundColor: '#5a1d1e' },
+  chipActive: { backgroundColor: '#1f4e85' },
   chipText: { color: '#fff', fontSize: 13, fontWeight: '600' },
   banner: {
     color: '#ffd666',

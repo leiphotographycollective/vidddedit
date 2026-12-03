@@ -22,9 +22,12 @@ type Props = {
   item: MediaItem;
   onSwiped: (direction: SwipeDirection) => void;
   ref?: Ref<SwipeCardHandle>;
+  albums: string[] | null; // albums this photo is already in (null = still checking)
+  dayText: string; // e.g. "Sat 12 Oct 2026 · Smith wedding"
+  onDayPress: () => void; // tap the date to name that day
 };
 
-export function SwipeCard({ item, onSwiped, ref }: Props) {
+export function SwipeCard({ item, onSwiped, ref, albums, dayText, onDayPress }: Props) {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   // How far the card has been dragged sideways. A "shared value" lives on the animation
   // thread, so the card follows your finger smoothly without waiting on the rest of the app.
@@ -99,6 +102,24 @@ export function SwipeCard({ item, onSwiped, ref }: Props) {
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.card, cardStyle]}>
         {item.type === 'video' ? <VideoContent item={item} /> : <PhotoContent item={item} />}
+
+        {/* Which albums it's already in */}
+        <View style={styles.albumPill} pointerEvents="none">
+          <Text style={styles.pillText} numberOfLines={2}>
+            {albums === null
+              ? 'Checking albums…'
+              : albums.length === 0
+                ? 'Not in any album'
+                : `In: ${albums.join(', ')}`}
+          </Text>
+        </View>
+
+        {/* Date (and day name). Tap to name the day. */}
+        <Pressable style={styles.dayPill} onPress={onDayPress} hitSlop={8}>
+          <Text style={styles.pillText} numberOfLines={1}>
+            {dayText} ✎
+          </Text>
+        </Pressable>
 
         <Animated.View style={[styles.stamp, styles.keepStamp, keepLabelStyle]} pointerEvents="none">
           <Text style={[styles.stampText, { color: '#2ecc71' }]}>KEEP</Text>
@@ -178,7 +199,7 @@ const styles = StyleSheet.create({
   },
   stamp: {
     position: 'absolute',
-    top: 40,
+    top: 80,
     borderWidth: 4,
     borderRadius: 10,
     paddingHorizontal: 14,
@@ -187,8 +208,31 @@ const styles = StyleSheet.create({
   },
   keepStamp: { left: 24, borderColor: '#2ecc71', transform: [{ rotate: '-14deg' }] },
   deleteStamp: { right: 24, borderColor: '#ff4d4f', transform: [{ rotate: '14deg' }] },
-  skipStamp: { alignSelf: 'center', top: undefined, bottom: 60, borderColor: '#4da3ff' },
+  skipStamp: { alignSelf: 'center', top: undefined, bottom: 70, borderColor: '#4da3ff' },
   stampText: { fontSize: 34, fontWeight: '900', letterSpacing: 2 },
+  albumPill: {
+    position: 'absolute',
+    top: 10,
+    left: 10,
+    right: 10,
+    alignItems: 'center',
+  },
+  dayPill: {
+    position: 'absolute',
+    bottom: 10,
+    left: 10,
+    maxWidth: '90%',
+  },
+  pillText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '600',
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
   playBadge: {
     position: 'absolute',
     alignSelf: 'center',

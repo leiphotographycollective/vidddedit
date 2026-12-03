@@ -78,3 +78,32 @@ export async function saveLastAlbum(album: { id: string; title: string } | null)
   if (album) await AsyncStorage.setItem(LAST_ALBUM_KEY, JSON.stringify(album));
   else await AsyncStorage.removeItem(LAST_ALBUM_KEY);
 }
+
+// Names you've given to days (e.g. "2026-10-12" -> "Smith wedding"), and the "hide photos already in albums" switch.
+const DAY_LABELS_KEY = 'swipe-cleaner/day-labels';
+const HIDE_IN_ALBUM_KEY = 'swipe-cleaner/hide-in-album';
+
+export async function loadDayLabels(): Promise<Record<string, string>> {
+  try {
+    const raw = await AsyncStorage.getItem(DAY_LABELS_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export async function saveDayLabels(labels: Record<string, string>): Promise<void> {
+  await AsyncStorage.setItem(DAY_LABELS_KEY, JSON.stringify(labels));
+}
+
+export async function loadHideInAlbum(): Promise<boolean> {
+  try {
+    return (await AsyncStorage.getItem(HIDE_IN_ALBUM_KEY)) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export async function saveHideInAlbum(hide: boolean): Promise<void> {
+  await AsyncStorage.setItem(HIDE_IN_ALBUM_KEY, String(hide));
+}

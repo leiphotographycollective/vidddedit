@@ -18,6 +18,10 @@ A Tinder-style camera roll cleaner for iPhone. Swipe left to mark a photo or vid
 - **Progress line**: shows how many are left to review and how many there are in total in what you've chosen.
 
 ### Organising
+- **Album info on each card**: the top of the card shows which of your albums the photo is already in, or "Not in any album".
+- **Hide album photos** (top row) hides anything already in one of your albums, so you only review loose photos. Tap again to show them.
+- **Name a day**: tap the date at the bottom of the card (for example "Sat 12 Oct 2026 ✎") and give that day a name, like "Smith wedding". You can also put **the whole day into an album** of that name in one go. Day names live in the app only; the album appears in Photos and on your Mac.
+- **Label as you go**: for sections within a day, such as the behind-the-scenes clips from a shoot. Tap **Label as you go**, pick or name a label (for example "Smith shoot · BTS"), then swipe as normal. Every photo you **keep** is also added to that album, while deleted and skipped ones aren't. Tap the blue "Labelling: …" button to stop. Undo takes the photo back out of the album.
 - **＋ Album** adds the current photo to one of your albums, or a new one, in the Photos app. It then counts as kept. With iCloud Photos switched on (Settings › your name › iCloud › Photos), these albums show up on your Mac and iPad automatically.
 - After the first use, a **＋ [album name]** button files photos into the same album with one tap.
 - **Undo** after adding to an album also takes the photo back out of that album.
@@ -27,6 +31,7 @@ A Tinder-style camera roll cleaner for iPhone. Swipe left to mark a photo or vid
 - **Deleted items go to Recently Deleted for 30 days** (an iPhone rule). The space only comes back once you empty it: Photos › Albums › Recently Deleted.
 - The storage number is an **estimate**. Apple doesn't give apps exact file sizes cheaply, so the app works it out from the photo's resolution or the video's length.
 - The app has no internet features of its own. Photos only leave your phone through iCloud (albums, and Files folders in iCloud Drive), as they normally would.
+- **Why labels are albums**: Apple doesn't let apps add captions or keywords to photos in your library. Albums are the only kind of label that shows up in Photos and syncs to your Mac.
 - **Albums need Full Access** to Photos (Settings › Expo Go › Photos › Full Access). "Limited" access isn't enough for albums.
 - **Saving to iCloud Drive and also keeping the photo in iCloud Photos uses your iCloud storage twice.** Saving to Files makes most sense for things you then delete from your library.
 - You need to pick the Files folder again each time you reopen the app. iPhone only lets an app reuse the folder while it stays open.

@@ -132,6 +132,60 @@ export async function createAlbumWith(name: string, itemId: string): Promise<Alb
   return { id: album.id, title: name, count: 1, kind: 'album' };
 }
 
+// Which of your albums each photo is in: photo ID -> album names.
+// Reads every one of your albums once (IDs only), so it's quick.
+export async function loadAlbumMembership(): Promise<Map<string, string[]>> {
+  const membership = new Map<string, string[]>();
+  const albums = await Album.getAll();
+  for (const album of albums) {
+    try {
+      const [title, rows] = await Promise.all([
+        album.getTitle(),
+        new Query().album(album).exeForMetadata(),
+      ]);
+      for (const row of rows) {
+        const list = membership.get(row.id);
+        if (list) list.push(title || 'Untitled');
+        else membership.set(row.id, [title || 'Untitled']);
+      }
+    } catch {
+      // Skip albums iPhone won't let us read (for example some shared albums).
+    }
+  }
+  return membership;
+}
+
+// Adds photos to the album with this name, creating the album if it doesn't exist yet.
+// Used for labels like "Smith shoot · BTS" so they show up in the Photos app.
+export async function addToNamedAlbum(name: string, itemIds: string[]): Promise<{ id: string; title: string }> {
+  const assets = itemIds.map((id) => new Asset(id));
+  const existing = await Album.get(name);
+  if (existing) {
+    if (assets.length > 0) await existing.add(assets);
+    return { id: existing.id, title: name };
+  }
+  const created = await Album.create(name, assets);
+  return { id: created.id, title: name };
+}
+
+// "2026-10-12" style key for the day a photo was taken (in your local time zone).
+export function dayKey(ms: number | null): string {
+  const d = new Date(ms ?? 0);
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${dd}`;
+}
+
+export function formatDay(ms: number | null): string {
+  if (ms === null) return 'Unknown date';
+  return new Date(ms).toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
 // Files: asks you to pick a folder (for example in iCloud Drive) using iPhone's own folder picker.
 export async function pickFilesFolder(): Promise<Directory> {
   return Directory.pickDirectoryAsync();

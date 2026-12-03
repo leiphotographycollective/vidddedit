@@ -8,12 +8,14 @@ import { sheetStyles as styles } from './SourcePicker';
 
 type Props = {
   visible: boolean;
+  title?: string;
+  hint?: string;
   onPick: (album: { id: string; title: string }) => void;
   onCreate: (name: string) => void;
   onClose: () => void;
 };
 
-export function AlbumSheet({ visible, onPick, onCreate, onClose }: Props) {
+export function AlbumSheet({ visible, title = 'Add to album', hint, onPick, onCreate, onClose }: Props) {
   const insets = useSafeAreaInsets();
   const [albums, setAlbums] = useState<AlbumInfo[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -39,12 +41,12 @@ export function AlbumSheet({ visible, onPick, onCreate, onClose }: Props) {
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose} onShow={refresh}>
       <View style={[styles.sheet, { paddingBottom: insets.bottom }]}>
         <View style={styles.header}>
-          <Text style={styles.title}>Add to album</Text>
+          <Text style={styles.title}>{title}</Text>
           <Pressable onPress={onClose} hitSlop={12}>
             <Text style={styles.link}>Cancel</Text>
           </Pressable>
         </View>
-        <Text style={styles.hint}>The photo is added to the album and counted as kept.</Text>
+        <Text style={styles.hint}>{hint ?? 'The photo is added to the album and counted as kept.'}</Text>
 
         {albums === null ? (
           <ActivityIndicator color="#fff" style={{ marginTop: 40 }} />
